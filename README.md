@@ -34,7 +34,7 @@ An admin can add the server URL as a custom connector. Mistral does not publish 
 
 ### Gemini CLI
 
-`gemini-extension.json` is at the repo root and points at the same server. Gemini CLI discovers OAuth from the server. The gallery only lists the repo after the GitHub topic `gemini-cli-extension` is added under About. The crawl is daily.
+`gemini-extension.json` is at the repo root and points at the same server. Gemini CLI discovers OAuth from the server. The gallery only lists the repo after the GitHub topic `gemini-cli-extension` is added under About and a version tag is pushed. The crawl is daily.
 
 ```
 gemini extensions install https://github.com/Candide-AI/kalent-plugin
@@ -42,7 +42,7 @@ gemini extensions install https://github.com/Candide-AI/kalent-plugin
 
 ### Grok Bot
 
-A marketplace listing is not live. Add the server URL as a custom MCP server. The submission form is https://x.ai/bot/marketplace/submit-a-plugin. Use the public repo if the listing should include the skills, and use `assets/logo.png` for the square logo with a solid background.
+A marketplace listing is not live. Add the server URL as a custom MCP server. The submission form is https://grok.com/marketplace/submit-a-plugin and also covers the Cursor Marketplace. Use the public repo if the listing should include the skills, and use the 512×512 PNG logo from the assets folder, which has a solid background.
 
 ## Tools
 
@@ -89,7 +89,16 @@ Product docs: https://docs.kalent.ai
 
 ## Registry namespace
 
-`server.json` is the official MCP Registry manifest. The name is `io.github.Candide-AI/kalent`. Registry permissions use the GitHub login’s exact casing, and the org login is `Candide-AI`. Publishing that name needs `mcp-publisher login github` from an org Owner.
+`server.json` is the official MCP Registry manifest. The name is `io.github.Candide-AI/kalent`. Registry permissions use the GitHub login’s exact casing, and the org login is `Candide-AI`.
+
+Publishing runs in GitHub Actions, in `.github/workflows/publish-mcp-registry.yml`. Set the new version in `server.json`, merge to `main`, then push the matching tag from `main`:
+
+```
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The workflow signs in as this repo through OIDC, so it needs no secret and no org Owner. Anyone who can push a tag can publish. It refuses a tag that is not on `main` or does not match the version in `server.json`. `mcp-publisher login github` cannot currently publish under an organization name.
 
 DNS alternative, if you would rather publish under the `kalent.ai` brand: prove the domain, then change `name` to `ai.kalent/kalent`. That is the reverse-DNS form of `kalent.ai`, the same pattern as `io.modelcontextprotocol` for `modelcontextprotocol.io`. Put the TXT record on the apex `kalent.ai`, not under a `_mcp-registry` name.
 
@@ -105,13 +114,15 @@ Validate without publishing:
 mcp-publisher validate
 ```
 
-The icon URL in `server.json` points at `assets/logo.png` on the `main` branch. It resolves after this file is on `main`.
+The icon URL in `server.json` points at the PNG logo on the `main` branch. It resolves once that file is on `main`.
 
 ## OpenAI package
 
-`extensions.com.openai` in `plugin.json` holds the ChatGPT and Codex listing fields. `assets/logo.png` and `assets/icon.png` are the same 512×512 PNG: the repo SVG rendered on white (`#ffffff`), which is already the white used in the mark. The Agent Plugins schema does not allow a `logo` field on the root manifest, so the previous root `logo` key was removed. OpenAI reads `extensions.com.openai.interface.logo` instead.
+`extensions.com.openai` in `plugin.json` holds the ChatGPT and Codex listing fields. The PNG logo and icon in the assets folder are the same 512×512 image: the repo SVG rendered on white (`#ffffff`), which is already the white used in the mark. The Agent Plugins schema does not allow a `logo` field on the root manifest, so the previous root `logo` key was removed. OpenAI reads `extensions.com.openai.interface.logo` instead.
 
-Build the submission ZIP (files at the archive root, `.git` and `dist` left out):
+OpenAI also requires the OAuth endpoints on the server entry of `mcp.json`. The Agent Plugins 1.0.0 schema, which Cursor uses, rejects that key, so the packaging script adds it to the ZIP only. The script needs `jq`.
+
+Build the submission ZIP (files at the archive root, `.git`, `.github` and `dist` left out):
 
 ```
 ./scripts/package-openai-zip.sh
