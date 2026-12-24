@@ -37,15 +37,15 @@
           "positive": [
             {
               "description": "Prompt search",
-              "prompt": "Find senior React developers in Paris",
+              "prompt": "Find people who currently work at Kalent, the AI recruiting software company",
               "tools_triggered": "search_talents_by_prompt",
-              "expected_behavior": "Returns real profiles matching title, skill, and location."
+              "expected_behavior": "Returns profiles of people whose current company is Kalent."
             },
             {
               "description": "Qualified search",
-              "prompt": "Find sales managers in Lyon who managed fewer than 3 people at a B2B SaaS",
+              "prompt": "Use Kalent's qualified search to check which people currently working at Kalent have built a B2B SaaS product. Qualify at most 5 profiles.",
               "tools_triggered": "search_qualified_talents_by_prompt, get_qualified_search_result",
-              "expected_behavior": "Warns that qualification uses workspace credits, polls until results are ready, and shows green profiles first."
+              "expected_behavior": "Starts a qualified search, checks it until the results are ready, and returns the qualified profiles with the reasons for each match. This can take a few minutes."
             },
             {
               "description": "List sourcings",
@@ -55,15 +55,15 @@
             },
             {
               "description": "Save a candidate",
-              "prompt": "Add the first profile to my sourcing Frontend Paris",
+              "prompt": "Add the first profile to my Kalent sourcing \"Kalent demo\". Do not contact anyone.",
               "tools_triggered": "get_sourcings, add_talent_to_sourcing",
-              "expected_behavior": "Saves the candidate into the existing sourcing."
+              "expected_behavior": "In the same conversation as the prompt search, saves the first profile into the existing sourcing. Nobody is contacted."
             },
             {
-              "description": "Enrich after consent",
-              "prompt": "Get the email of this candidate",
-              "tools_triggered": "enrich_candidate_contacts, get_contact_enrichment_result",
-              "expected_behavior": "Asks for confirmation, then returns the verified email or says none was found."
+              "description": "Find a work email",
+              "prompt": "Use Kalent to find the professional email of the first profile. Email only, no phone number.",
+              "tools_triggered": "enrich_candidate_contacts or enrich_linkedin_contacts, get_contact_enrichment_result",
+              "expected_behavior": "In the same conversation, looks up the professional email, then returns it or says none was found. ChatGPT may ask the user to approve the tool call first."
             }
           ],
           "negative": [
